@@ -242,6 +242,8 @@ input, select {
 #importPanel textarea { background:#fffafd; }
 #importPanel button:disabled { opacity:.5; cursor:not-allowed; }
 #importPanel .hint { line-height:1.45; }
+#importRows input,#importRows select { min-width:0;margin:0;font-size:13px;padding:10px; }
+@media(max-width:480px){#importRows .panel{grid-template-columns:1fr 1fr!important;}}
 </style>
 </head>
 
@@ -321,7 +323,13 @@ input, select {
   <div id="ocrStatus" class="hint" aria-live="polite"></div>
   <label class="group-label" for="ocrText">Распознанный текст — его можно исправить вручную</label>
   <textarea id="ocrText" rows="9" placeholder="Здесь появится распознанный текст..." style="width:100%;padding:12px;border:1px solid #e8dfef;border-radius:10px;font:14px Arial,sans-serif;color:var(--text);resize:vertical;"></textarea>
-  <small class="hint">Пока это первый этап импорта: распознавание и проверка текста. Автоматическое распределение по дням и профилям добавим следующим шагом, чтобы не записать ошибочные данные в расписание.</small>
+  <hr style="border:0;border-top:1px solid #eee4f1;margin:18px 0">
+  <h3>Проверка и перенос уроков</h3>
+  <p class="hint">OCR-текст сам по себе не может надёжно определить ячейки таблицы. Поэтому ниже можно внести проверенные строки: каждая строка — один урок для одного профиля. Только после проверки нажми «Импортировать».</p>
+  <div id="importRows" style="display:grid;gap:10px;margin:12px 0"></div>
+  <button class="secondary" type="button" id="addImportRow">＋ Добавить строку урока</button>
+  <button class="primary" type="button" id="commitImport" style="margin-top:10px">Импортировать проверенные уроки</button>
+  <div id="importResult" class="hint" aria-live="polite"></div>
 </div>
 \n<div class="footer">
   Made with love ♡
@@ -461,6 +469,53 @@ $('recognizeButton').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+
+
+// Редактируемая таблица импорта: сохраняем только явно проверенные строки.
+const importRows = $('importRows');
+const profileLabels = {est:'Ест',hum:'Гум',soc:'Соц'};
+function addImportRow(values={}) {
+  const row=document.createElement('div');
+  row.className='panel';
+  row.style.cssText='margin:0;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  const make=(tag,attrs,parent=row)=>{const el=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==='text')el.textContent=v;else if(k==='options'){v.forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;el.append(o);});}else el.setAttribute(k,v);});parent.append(el);return el;};
+  const day=make('select',{ 'aria-label':'День', options:days.map(d=>[d,d])});
+  const slot=make('select',{ 'aria-label':'Номер урока', options:times.map((t,i)=>[String(i+1),(i+1)+' · '+t[0]+'–'+t[1]])});
+  const profile=make('select',{'aria-label':'Профиль',options:Object.entries(profileLabels).map(([v,l])=>[v,l])});
+  const subject=make('input',{placeholder:'Предмет','aria-label':'Предмет',maxlength:'70'});
+  const room=make('input',{placeholder:'Кабинет','aria-label':'Кабинет',maxlength:'30'});
+  const teacher=make('input',{placeholder:'Преподаватель','aria-label':'Преподаватель',maxlength:'60'});
+  const remove=make('button',{type:'button',text:'Удалить эту строку'});
+  remove.className='secondary';remove.style.gridColumn='1 / -1';remove.onclick=()=>row.remove();
+  day.value=values.day||days[0];slot.value=String(values.slot||1);profile.value=values.profile||'est';
+  subject.value=values.subject||'';room.value=values.room||'';teacher.value=values.teacher||'';
+  row._fields={day,slot,profile,subject,room,teacher};importRows.append(row);
+}
+$('addImportRow').onclick=()=>addImportRow();
+addImportRow();
+$('commitImport').onclick=()=>{
+  const rows=[...importRows.children].map(r=>r._fields).filter(Boolean);
+  const lessons=[];
+  for(const f of rows){
+    const subject=f.subject.value.trim();
+    if(!subject)continue;
+    const slot=Number(f.slot.value)-1;
+    lessons.push({profile:f.profile.value,day:f.day.value,subject,room:f.room.value.trim(),teacher:f.teacher.value.trim(),start:times[slot][0],end:times[slot][1]});
+  }
+  if(!lessons.length){$('importResult').textContent='Добавь хотя бы одну строку и укажи предмет.';return;}
+  const summary=lessons.length+' урок(ов) будет добавлено в выбранные профили. Существующие уроки останутся.';
+  if(!confirm(summary+' Продолжить?'))return;
+  let added=0;
+  for(const l of lessons){
+    if(!app.profiles[l.profile])continue;
+    const arr=app.profiles[l.profile][l.day]||(app.profiles[l.profile][l.day]=[]);
+    const duplicate=arr.some(x=>x.start===l.start&&x.subject.toLowerCase()===l.subject.toLowerCase());
+    if(!duplicate){arr.push({subject:l.subject,room:l.room,teacher:l.teacher,start:l.start,end:l.end});added++;}
+  }
+  for(const pid of Object.keys(app.profiles))for(const d of days)app.profiles[pid][d].sort((a,b)=>a.start.localeCompare(b.start));
+  saveApp();renderProfileOptions();renderSchedule();updateCountdown();
+  $('importResult').textContent='Импортировано: '+added+' урок(ов). Совпадающие по профилю, дню, времени и предмету строки пропущены.';
+};
 
 renderProfileOptions();$('day').value=selectedDay;renderDays();renderSchedule();updateCountdown();setInterval(()=>{updateCountdown();renderSchedule();},1000);
 </script>
