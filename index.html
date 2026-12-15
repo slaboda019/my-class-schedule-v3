@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Class Schedule</title>
+
+<style>
+:root {
+  --bg: #fff9f6;
+  --card: #ffffff;
+  --pink: #f8dce6;
+  --purple: #e8e0fa;
+  --blue: #dcecfb;
+  --green: #dff1e5;
+  --accent: #a68bc9;
+  --text: #514c60;
+  --muted: #9c96a7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  margin: 15px 0 25px;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+.timer {
+  background: var(--purple);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.timer small {
+  color: #76668e;
+}
+
+#countdown {
+  font-size: 27px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 5px 0 15px;
+}
+
+.days button {
+  flex: 1;
+  min-width: 85px;
+  padding: 13px 8px;
+  border: none;
+  border-radius: 14px;
+  background: var(--pink);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.days button:nth-child(2n) {
+  background: var(--blue);
+}
+
+.days button.active {
+  background: var(--accent);
+  color: white;
+}
+
+.lesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px;
+  margin: 12px 0;
+  background: var(--card);
+  border-radius: 17px;
+  box-shadow: 0 3px 12px #76668e10;
+  border: 2px solid transparent;
+}
+
+.lesson:nth-child(3n+1) {
+  background: #fff0f4;
+}
+
+.lesson:nth-child(3n+2) {
+  background: #f0edff;
+}
+
+.lesson:nth-child(3n) {
+  background: #edf6ff;
+}
+
+.lesson.current {
+  border-color: #a68bc9;
+  background: #eee5ff;
+}
+
+.lesson-info {
+  min-width: 0;
+}
+
+.lesson-name {
+  font-weight: bold;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.room {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.time {
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.actions button {
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #ffffffb8;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.current-label {
+  font-size: 12px;
+  color: #8065b2;
+  margin-top: 6px;
+  font-weight: bold;
+}
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin-top: 25px;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #e8dfef;
+  border-radius: 10px;
+  font-size: 15px;
+  background: #fffafd;
+  color: var(--text);
+}
+
+.primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 11px;
+  padding: 13px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.secondary {
+  background: var(--green);
+  color: var(--text);
+  border: none;
+  border-radius: 11px;
+  padding: 11px;
+  cursor: pointer;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 25px 0;
+}
+
+@media(max-width: 480px) {
+  body { padding: 15px 11px; }
+  h1 { font-size: 25px; }
+  .lesson { padding: 13px; }
+  .time { font-size: 12px; }
+}
+
+.profile-panel { margin-top: 0; margin-bottom: 18px; }
+.profile-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.profile-actions button { flex:1; min-width:140px; }
+.group-label { display:block; margin-top:14px; font-size:14px; font-weight:bold; }
+.hint { color:var(--muted); display:block; margin-top:5px; }
+.profile-tag { display:inline-block; margin-top:6px; padding:3px 8px; border-radius:9px; background:#ffffffb8; font-size:11px; color:var(--muted); }
+@media(max-width:480px) { .profile-actions { flex-direction:column; } }
+
+#importPreview { display:block; }
+#importPanel textarea { background:#fffafd; }
+#importPanel button:disabled { opacity:.5; cursor:not-allowed; }
+#importPanel .hint { line-height:1.45; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>🌸 My Schedule</h1>
+  <div class="subtitle">Твоё расписание на неделю</div>
+</header>
+
+<div class="timer">
+  <small id="timerLabel">До следующего занятия</small>
+  <div id="countdown">Загрузка...</div>
+</div>
+
+<div class="panel profile-panel">
+  <h2>👤 Профиль расписания</h2>
+  <select id="profileSelect" aria-label="Выбрать профиль">
+    <option value="est">Естественно-научный (Ест)</option>
+    <option value="hum">Гуманитарный (Гум)</option>
+    <option value="soc">Социально-экономический (Соц)</option>
+    <option value="all">Все профили вместе</option>
+  </select>
+  <div class="profile-actions">
+    <button class="secondary" type="button" id="addProfileButton">＋ Добавить профиль</button>
+    <button class="secondary" type="button" id="deleteProfileButton">Удалить профиль</button>
+  </div>
+  <label class="group-label" for="informaticsGroup">Моя группа по информатике</label>
+  <select id="informaticsGroup">
+    <option value="1">1-я группа</option>
+    <option value="2" selected>2-я группа</option>
+  </select>
+  <small class="hint">Группа выбирается индивидуально и не зависит от профиля.</small>
+</div>
+<div class="days" id="days"></div>
+
+<div id="schedule"></div>
+
+<div class="panel">
+  <h2 id="formTitle">✨ Добавить занятие</h2>
+
+  <form id="lessonForm">
+    <select id="day" required>
+      <option>Понедельник</option>
+      <option>Вторник</option>
+      <option>Среда</option>
+      <option>Четверг</option>
+      <option>Пятница</option>
+    </select>
+
+    <input id="subject" placeholder="Название предмета" required maxlength="70">
+
+    <input id="room" placeholder="Кабинет" maxlength="40">
+    <input id="teacher" placeholder="Преподаватель" maxlength="60">
+
+    <input id="start" type="time" required>
+    <input id="end" type="time" required>
+
+    <button class="primary" type="submit" id="saveButton">
+      Добавить занятие
+    </button>
+    <button class="secondary" type="button" id="cancelButton"
+      style="display:none; margin-top:10px; width:100%">
+      Отменить редактирование
+    </button>
+  </form>
+</div>
+
+
+<div class="panel" id="importPanel">
+  <h2>📷 Импорт расписания</h2>
+  <p class="hint">Начни с фотографии расписания. Приложение покажет изображение и попробует распознать текст. Перед добавлением в профили результат можно будет проверить и исправить.</p>
+  <input id="scheduleFile" type="file" accept="image/*">
+  <img id="importPreview" alt="Предпросмотр расписания" style="display:none;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:10px auto;">
+  <button class="primary" type="button" id="recognizeButton" disabled>Распознать текст на фото</button>
+  <div id="ocrStatus" class="hint" aria-live="polite"></div>
+  <label class="group-label" for="ocrText">Распознанный текст — его можно исправить вручную</label>
+  <textarea id="ocrText" rows="9" placeholder="Здесь появится распознанный текст..." style="width:100%;padding:12px;border:1px solid #e8dfef;border-radius:10px;font:14px Arial,sans-serif;color:var(--text);resize:vertical;"></textarea>
+  <small class="hint">Пока это первый этап импорта: распознавание и проверка текста. Автоматическое распределение по дням и профилям добавим следующим шагом, чтобы не записать ошибочные данные в расписание.</small>
+</div>
+\n<div class="footer">
+  Made with love ♡
+</div>
+
+</div>
+
+<script>
+const days = ["Понедельник","Вторник","Среда","Четверг","Пятница"];
+const times = [
+  ["08:00","08:40"],["08:50","09:30"],["09:40","10:20"],["10:35","11:15"],
+  ["11:30","12:10"],["12:25","13:05"],["13:15","13:55"],["14:05","14:45"]
+];
+const lesson = (subject, room, teacher, slot) => ({subject, room, teacher, start:times[slot-1][0], end:times[slot-1][1]});
+const common = {
+  "Понедельник": [lesson("Индивидуальный проект","310","Лупорева Т.А.",1), lesson("Физика","321","Константинова А.С.",3), lesson("ОБЗР","327","Печерикин И.Ю.",6)],
+  "Вторник": [lesson("Разговоры о важном","112","Наливкина И.А.",1), lesson("Физическая культура","Б.з","Скуратов О.Г.",4), lesson("История","213","Бизяева Е.А.",7)],
+  "Среда": [lesson("Русский язык","310","Пушняк Е.В.",6), lesson("Литература","109","Пушняк Е.В.",7)],
+  "Четверг": [lesson("Россия — мои горизонты","112","Наливкина И.А.",2), lesson("География","214","Патрина Е.И.",4), lesson("Русский язык","13","Пушняк Е.В.",7), lesson("Литература","13","Пушняк Е.В.",8)],
+  "Пятница": [lesson("Физика","321","Константинова А.С.",2), lesson("Физическая культура","Б.з","Скуратов О.Г.",3), lesson("История","Библ.","Бизяева Е.А.",4), lesson("Русский язык","401","Пушняк Е.В.",5), lesson("Литература","206","Пушняк Е.В.",8)]
+};
+function makeProfile(profile) {
+  const data = Object.fromEntries(days.map(d => [d, common[d].map(x => ({...x}))]));
+  const add=(d,x)=>data[d].push(x);
+  if(profile==='est') {
+    add('Понедельник',lesson('Английский язык','316','Карасева С.Н.',2));
+    add('Понедельник',lesson('Химия','112','Наливкина И.А.',4)); add('Понедельник',lesson('Химия','112','Наливкина И.А.',5));
+    add('Вторник',lesson('АиНМА','323','Красникова Е.О.',2)); add('Вторник',lesson('Биология','109','Денисова С.Д.',3)); add('Вторник',lesson('Химия','112','Наливкина И.А.',5)); add('Вторник',lesson('Вероятность и статистика','214','Красникова Е.О.',6));
+    add('Среда',lesson('Английский язык','316','Карасева С.Н.',1)); add('Среда',lesson('АиНМА','322','Красникова Е.О.',2)); add('Среда',lesson('Геометрия','322','Красникова Е.О.',3)); add('Среда',lesson('Биология','109','Денисова С.Д.',4)); add('Среда',lesson('Обществознание','Биол.','Бизяева Е.А.',5));
+    add('Четверг',lesson('Биология','109','Денисова С.Д.',1)); add('Четверг',lesson('Геометрия','310','Красникова Е.О.',3)); add('Четверг',lesson('Информатика','319','Блудова Ю.А.',5)); add('Четверг',lesson('АиНМА','314','Красникова Е.О.',6));
+    add('Пятница',lesson('Обществознание','111','Бизяева Е.А.',1)); add('Пятница',lesson('Английский язык','316','Карасева С.Н.',6)); add('Пятница',lesson('Биология','109','Денисова С.Д.',7));
+  } else if(profile==='hum') {
+    add('Понедельник',lesson('Английский язык','314','Савилова Е.А.',2)); add('Понедельник',lesson('Обществознание','214','Бизяева Е.А.',4)); add('Понедельник',lesson('Биология','Биол.','Арутюнян А.И.',5));
+    add('Вторник',lesson('АиНМА','323','Красникова Е.О.',2)); add('Вторник',lesson('Английский язык','314','Савилова Е.А.',3)); add('Вторник',lesson('Обществознание','321','Бизяева Е.А.',5)); add('Вторник',lesson('Вероятность и статистика','214','Красникова Е.О.',6));
+    add('Среда',lesson('Английский язык','315','Савилова Е.А.',1)); add('Среда',lesson('АиНМА','322','Красникова Е.О.',2)); add('Среда',lesson('Геометрия','322','Красникова Е.О.',3)); add('Среда',lesson('Обществознание','316','Бизяева Е.А.',4)); add('Среда',lesson('Английский язык','316','Савилова Е.А.',5));
+    add('Четверг',lesson('Английский язык','315','Савилова Е.А.',1)); add('Четверг',lesson('Геометрия','310','Красникова Е.О.',3)); add('Четверг',lesson('Информатика','319','Блудова Ю.А.',5)); add('Четверг',lesson('АиНМА','314','Красникова Е.О.',6));
+    add('Пятница',lesson('Химия','112','Наливкина И.А.',1)); add('Пятница',lesson('Английский язык','313','Савилова Е.А.',6)); add('Пятница',lesson('Обществознание','308','Бизяева Е.А.',7));
+  } else {
+    add('Понедельник',lesson('Английский язык','316','Карасева С.Н.',2)); add('Понедельник',lesson('Обществознание','214','Бизяева Е.А.',4)); add('Понедельник',lesson('Биология','Биол.','Арутюнян А.И.',5));
+    add('Вторник',lesson('АиНМА','308','Фролова Е.В.',2)); add('Вторник',lesson('АиНМА','308','Фролова Е.В.',3)); add('Вторник',lesson('Обществознание','321','Бизяева Е.А.',5)); add('Вторник',lesson('АиНМА','308','Фролова Е.В.',6));
+    add('Среда',lesson('Английский язык','316','Карасева С.Н.',1)); add('Среда',lesson('АиНМА','308','Фролова Е.В.',2)); add('Среда',lesson('Вероятность и статистика','308','Фролова Е.В.',3)); add('Среда',lesson('Обществознание','316','Бизяева Е.А.',4)); add('Среда',lesson('Геометрия','308','Фролова Е.В.',5));
+    add('Четверг',lesson('Геометрия','308','Фролова Е.В.',1)); add('Четверг',lesson('Геометрия','308','Фролова Е.В.',3)); add('Четверг',lesson('Информатика','319','Блудова Ю.А.',5)); add('Четверг',lesson('АиНМА','308','Фролова Е.В.',6));
+    add('Пятница',lesson('Химия','112','Наливкина И.А.',1)); add('Пятница',lesson('Английский язык','316','Карасева С.Н.',6)); add('Пятница',lesson('Обществознание','308','Бизяева Е.A.',7));
+  }
+  for(const d of days) data[d].sort((a,b)=>a.start.localeCompare(b.start));
+  return data;
+}
+const profileNames={est:'Естественно-научный (Ест)',hum:'Гуманитарный (Гум)',soc:'Социально-экономический (Соц)'};
+const STORAGE_KEY='mySchedule_2_0';
+function clone(x){return JSON.parse(JSON.stringify(x));}
+function loadApp(){
+  try { const raw=localStorage.getItem(STORAGE_KEY); if(raw){const v=JSON.parse(raw); if(v.profiles&&v.activeProfile)return v;} } catch(e){console.warn(e);}
+  const old=localStorage.getItem('myScheduleEST_v2');
+  const profiles={est:makeProfile('est'),hum:makeProfile('hum'),soc:makeProfile('soc')};
+  // Preserve any lessons the user previously added or edited in the old Ест schedule.
+  if(old){try{const oldData=JSON.parse(old); if(days.every(d=>Array.isArray(oldData[d]))) profiles.est=oldData;}catch(e){console.warn('Старое расписание не удалось перенести',e);}}
+  return {profiles,activeProfile:'est',selectedDay:days[0],informaticsGroup:'2'};
+}
+let app=loadApp(); let selectedDay=app.selectedDay||days[0]; let editingIndex=null; let editingProfile=null;
+const $=id=>document.getElementById(id);
+function saveApp(){app.selectedDay=selectedDay; app.informaticsGroup=$('informaticsGroup').value; localStorage.setItem(STORAGE_KEY,JSON.stringify(app));}
+function minutes(t){const [h,m]=t.split(':').map(Number);return h*60+m;}
+function activeProfile(){return app.activeProfile;}
+function visibleProfiles(){return activeProfile()==='all'?Object.keys(app.profiles):[activeProfile()];}
+function renderProfileOptions(){const sel=$('profileSelect');sel.replaceChildren();for(const [id,name] of Object.entries(profileNames)){if(app.profiles[id]){const o=document.createElement('option');o.value=id;o.textContent=name;sel.append(o);}}const all=document.createElement('option');all.value='all';all.textContent='Все профили вместе';sel.append(all);if(!app.profiles[app.activeProfile]&&app.activeProfile!=='all')app.activeProfile=Object.keys(app.profiles)[0]||'all';sel.value=app.activeProfile;$('deleteProfileButton').style.display=activeProfile()==='all'?'none':'';}
+function renderDays(){ $('days').replaceChildren(); days.forEach(d=>{const b=document.createElement('button');b.textContent=d;if(d===selectedDay)b.classList.add('active');b.onclick=()=>{selectedDay=d;renderDays();renderSchedule();saveApp();};$('days').append(b);}); }
+function effectiveLessons(pid,day){return clone(app.profiles[pid][day]||[]).map(x=>{if(x.subject==='Информатика'){const group=$('informaticsGroup').value;return group==='1'?{...x,room:'317',teacher:'Власова В.А.',group:'1'}:{...x,room:'319',teacher:'Блудова Ю.А.',group:'2'};}return x;}).sort((a,b)=>a.start.localeCompare(b.start));}
+function renderSchedule(){const c=$('schedule');c.replaceChildren();const now=new Date(),today=days[now.getDay()-1],cur=now.getHours()*60+now.getMinutes();for(const pid of visibleProfiles()){const section=document.createElement('section');if(activeProfile()==='all'){const h=document.createElement('h2');h.textContent=profileNames[pid];section.append(h);}const lessons=effectiveLessons(pid,selectedDay);if(!lessons.length){const e=document.createElement('div');e.className='empty';e.textContent='🌷 На этот день занятий пока нет';section.append(e);}lessons.forEach((l,i)=>{const isCurrent=today===selectedDay&&cur>=minutes(l.start)&&cur<minutes(l.end);const card=document.createElement('div');card.className='lesson'+(isCurrent?' current':'');const info=document.createElement('div');info.className='lesson-info';const n=document.createElement('div');n.className='lesson-name';n.textContent=l.subject;const r=document.createElement('div');r.className='room';r.textContent='Кабинет: '+(l.room||'не указан');info.append(n,r);if(l.teacher){const t=document.createElement('div');t.className='room';t.textContent='👩‍🏫 '+l.teacher;info.append(t);}if(l.group){const g=document.createElement('div');g.className='profile-tag';g.textContent='Группа '+l.group;info.append(g);}if(isCurrent){const lab=document.createElement('div');lab.className='current-label';lab.textContent='● Сейчас идёт занятие';info.append(lab);}const tm=document.createElement('div');tm.className='time';tm.textContent=l.start+'–'+l.end;const actions=document.createElement('div');actions.className='actions';if(activeProfile()!=='all'){const ed=document.createElement('button');ed.textContent='✏️';ed.title='Редактировать';ed.onclick=()=>editLesson(pid,selectedDay,i);const del=document.createElement('button');del.textContent='🗑';del.title='Удалить';del.onclick=()=>deleteLesson(pid,selectedDay,i);actions.append(ed,del);}info.append(actions);card.append(info,tm);section.append(card);});c.append(section);}}
+function editLesson(pid,day,index){const l=app.profiles[pid][day][index];$('day').value=day;$('subject').value=l.subject;$('room').value=l.room;$('teacher').value=l.teacher||'';$('start').value=l.start;$('end').value=l.end;app.activeProfile=pid;renderProfileOptions();selectedDay=day;editingIndex=index;editingProfile=pid;$('formTitle').textContent='✏️ Редактировать занятие';$('saveButton').textContent='Сохранить изменения';$('cancelButton').style.display='block';renderDays();renderSchedule();$('lessonForm').scrollIntoView({behavior:'smooth'});}
+function resetForm(){editingIndex=null;editingProfile=null;$('lessonForm').reset();$('formTitle').textContent='✨ Добавить занятие';$('saveButton').textContent='Добавить занятие';$('cancelButton').style.display='none';$('day').value=selectedDay;}
+function deleteLesson(pid,day,index){if(!confirm('Удалить это занятие?'))return;app.profiles[pid][day].splice(index,1);saveApp();renderSchedule();updateCountdown();}
+$('lessonForm').addEventListener('submit',e=>{e.preventDefault();if(activeProfile()==='all'){alert('Сначала выбери один профиль для редактирования.');return;}const day=$('day').value,start=$('start').value,end=$('end').value;if(minutes(end)<=minutes(start)){alert('Время окончания должно быть позже начала.');return;}const l={subject:$('subject').value.trim(),room:$('room').value.trim(),teacher:$('teacher').value.trim(),start,end};if(!l.subject)return;const pid=editingProfile||activeProfile();if(editingIndex!==null){const oldDay=selectedDay;app.profiles[pid][oldDay].splice(editingIndex,1);}app.profiles[pid][day].push(l);app.profiles[pid][day].sort((a,b)=>a.start.localeCompare(b.start));selectedDay=day;saveApp();resetForm();renderDays();renderSchedule();updateCountdown();});
+$('cancelButton').onclick=resetForm;
+$('profileSelect').onchange=()=>{app.activeProfile=$('profileSelect').value;resetForm();renderProfileOptions();renderSchedule();updateCountdown();saveApp();};
+$('informaticsGroup').value=app.informaticsGroup||'2';$('informaticsGroup').onchange=()=>{saveApp();renderSchedule();};
+$('addProfileButton').onclick=()=>{const name=prompt('Название нового профиля:');if(!name||!name.trim())return;const id='custom_'+Date.now();app.profiles[id]=Object.fromEntries(days.map(d=>[d,[]]));profileNames[id]=name.trim();app.activeProfile=id;renderProfileOptions();renderSchedule();saveApp();};
+$('deleteProfileButton').onclick=()=>{const id=activeProfile();if(id==='all')return;if(!confirm('Удалить профиль «'+(profileNames[id]||id)+'» вместе с его расписанием?'))return;delete app.profiles[id];delete profileNames[id];app.activeProfile=Object.keys(app.profiles)[0]||'all';renderProfileOptions();renderSchedule();saveApp();};
+function formatDuration(m){return Math.floor(m/60)+' ч '+(m%60)+' мин';}
+function updateCountdown(){const now=new Date(),today=days[now.getDay()-1];if(!today){$('timerLabel').textContent='Сегодня нет учебных занятий';$('countdown').textContent='🌸 Хорошего дня!';return;}const cur=now.getHours()*60+now.getMinutes();let candidates=[];for(const pid of visibleProfiles())candidates.push(...effectiveLessons(pid,today).map(l=>({...l,pid})));candidates.sort((a,b)=>a.start.localeCompare(b.start));const next=candidates.find(l=>minutes(l.end)>cur);if(!next){$('timerLabel').textContent='Занятия на сегодня закончились';$('countdown').textContent='✨ Отличного отдыха!';return;}const label=next.subject+(activeProfile()==='all'?' · '+(profileNames[next.pid]||next.pid):'');if(cur>=minutes(next.start)){$('timerLabel').textContent='Сейчас идёт: '+label;$('countdown').textContent='До конца: '+formatDuration(minutes(next.end)-cur);return;}$('timerLabel').textContent='До занятия: '+label;const target=new Date(now);const [h,m]=next.start.split(':').map(Number);target.setHours(h,m,0,0);const diff=Math.max(0,target-now),sec=Math.floor(diff/1000);$('countdown').textContent=String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec%3600/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+
+// Импорт фотографии: предварительный просмотр и OCR через Tesseract.js.
+let selectedImportImage = null;
+$('scheduleFile').addEventListener('change', event => {
+  const file = event.target.files && event.target.files[0];
+  selectedImportImage = null;
+  $('recognizeButton').disabled = true;
+  $('ocrStatus').textContent = '';
+  $('ocrText').value = '';
+  if (!file) {
+    $('importPreview').style.display = 'none';
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    $('ocrStatus').textContent = 'Пожалуйста, выбери изображение (JPG, PNG или WebP). PDF и Excel добавим отдельным этапом.';
+    event.target.value = '';
+    $('importPreview').style.display = 'none';
+    return;
+  }
+  selectedImportImage = file;
+  const url = URL.createObjectURL(file);
+  $('importPreview').src = url;
+  $('importPreview').style.display = 'block';
+  $('recognizeButton').disabled = false;
+  $('ocrStatus').textContent = 'Фото загружено. Проверь, что таблица видна целиком и текст читаемый.';
+});
+
+$('recognizeButton').addEventListener('click', async () => {
+  if (!selectedImportImage) return;
+  const button = $('recognizeButton');
+  button.disabled = true;
+  $('ocrStatus').textContent = 'Подключаю распознавание текста. Для этого нужен интернет.';
+  try {
+    if (!window.Tesseract) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Не удалось загрузить модуль распознавания. Проверь подключение к интернету.'));
+        document.head.appendChild(script);
+      });
+    }
+    $('ocrStatus').textContent = 'Распознаю текст на фотографии. Это может занять некоторое время...';
+    const result = await Tesseract.recognize(selectedImportImage, 'rus+eng', {
+      logger: message => {
+        if (message.status === 'recognizing text' && typeof message.progress === 'number') {
+          $('ocrStatus').textContent = 'Распознавание: ' + Math.round(message.progress * 100) + '%';
+        }
+      }
+    });
+    $('ocrText').value = result.data.text || '';
+    $('ocrStatus').textContent = $('ocrText').value.trim()
+      ? 'Готово! Проверь и исправь распознанный текст: OCR может ошибаться в названиях, кабинетах и фамилиях.'
+      : 'Текст не удалось распознать. Попробуй более чёткое фото.';
+  } catch (error) {
+    $('ocrStatus').textContent = error.message || 'Не удалось распознать изображение.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+renderProfileOptions();$('day').value=selectedDay;renderDays();renderSchedule();updateCountdown();setInterval(()=>{updateCountdown();renderSchedule();},1000);
+</script>
+</body>
+</html>
+
